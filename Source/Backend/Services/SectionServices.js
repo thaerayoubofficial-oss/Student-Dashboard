@@ -3,8 +3,8 @@ const sectionTypes = require('../Data/SectionTypes.js').SectionTypes;
 const services = require('../Services/Services.js');
 const ERROR_CODES = require('../Data/Error_Codes.js');
 
-const SQL_ERROR_CODES = ERROR_CODES.module.SQL_ERROR_CODES;
-const CREDENTIALS_ERROR_CODES = ERROR_CODES.module.CREDENTIALS_ERROR_CODES;
+const SQL_ERROR_CODES = ERROR_CODES.SQL_ERROR_CODES;
+const CREDENTIALS_ERROR_CODES = ERROR_CODES.CREDENTIALS_ERROR_CODES;
 
 async function getSection(sectionType, user_id) {
     sectionTypeValidator(sectionType);
@@ -28,6 +28,7 @@ async function getSubSectionByProperities(sectionType, properities) {
 }
 
 async function createSubSection(sectionType, sectionProperities) {
+    //TODO: Validate whether the User Exists with said ID
     await properityValidator(sectionType, sectionProperities);
     const subSectionId = await sectionRepository.createSubSection(sectionType, sectionProperities);
     const subSection = await sectionRepository.getSubSectionById(sectionType, subSectionId);
@@ -98,6 +99,12 @@ async function properityValidator(sectionType, properities) {
         if (!allowedKeys.includes(key) && key !== '') {
             services.throwError(`${key} isn't found in ${sectionType}`, SQL_ERROR_CODES.KEY_NOT_FOUND_IN_DATABASE);
         }
+    }
+
+
+    //TODO: validate the days using a sperate function
+    if (sectionType == sectionTypes.CLASSES && (!Array.isArray(properities.days) || properities.days.length === 0)) {
+        services.throwError(`The Day of the class wasn't specified please specify it`, SQL_ERROR_CODES.INVALID_INPUT)
     }
 }
 

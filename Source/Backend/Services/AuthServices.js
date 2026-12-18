@@ -2,6 +2,7 @@ const argon2 = require('argon2');
 const services = require('./Services.js');
 const userRepositry = require('../Database/UserRepository.js')
 const data = require('../Data/Classes_Data.js');
+const errorCodes = require('../Data/Error_Codes.js')
 
 
 const allowedFilters = ["email", "id"];
@@ -49,10 +50,12 @@ function validatePassword(password) {
   if (!hasCapital || !hasLower || !hasNumber || !hasMinimumLength) {
     services.throwError(
       `The Client's Data are Invalid, The Password is not valid`,
-      data.ErrorCodes.CLIENT_DATA_ARE_INVALID,
+      errorCodes.AUTH_ERROR_CODES.INVALID_PASSWORD,
     );
   }
 }
+
+
 
 function validateConfirmPassword(confirmPassword, password) {
   if (password == null) services.throwError(`The Password is undefined`, data.ErrorCodes.CLIENT_DATA_ARE_INVALID);
@@ -61,7 +64,7 @@ function validateConfirmPassword(confirmPassword, password) {
   if (confirmPassword !== password) {
     services.throwError(
       `The Client's Data are Invalid, The Confirmed Password does not match the password`,
-      data.ErrorCodes.CLIENT_DATA_ARE_INVALID,
+      errorCodes.AUTH_ERROR_CODES.CONFIRMED_PASSWORD_DOESNT_MATCH,
     );
   }
 }
@@ -70,6 +73,11 @@ function validateConfirmPassword(confirmPassword, password) {
 
 async function userDataValidator(clientData) {
 
+  /**
+   * User Data:
+   * first_name, last_name, university, email, password_hash
+   * Note: It is a dictionary!
+   */
   let userData = { ...clientData };
   if (userData == null) {
     services.throwError(
@@ -230,4 +238,18 @@ async function patchUserData(filter, filterValue, column, value) {
     );
   }
 }
-module.exports = { userDataValidator, validateEmail, loginHandler, findUser, getUser, editUser, deleteUser, patchUserData };
+
+function userDataInput(first_name, last_name, university, email, password, confirmPassword) {
+  return {
+    "first_name": first_name,
+    "last_name": last_name,
+    "university": university,
+    "email": email,
+    "password": password,
+    "confirmPassword": confirmPassword
+
+  }
+}
+
+
+module.exports = { userDataInput, userDataValidator, validateEmail, loginHandler, findUser, getUser, editUser, deleteUser, patchUserData, createUser };

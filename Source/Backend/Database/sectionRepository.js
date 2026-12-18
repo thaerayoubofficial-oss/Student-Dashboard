@@ -1,3 +1,4 @@
+const { json } = require('express');
 const databaseServices = require('./DatabaseServices.js');
 const sectionTypes = require('../Data/SectionTypes.js').SectionTypes;
 
@@ -6,13 +7,15 @@ async function createSubSection(sectionType, subSectionProperities) {
 
     switch (sectionType) {
         case sectionTypes.CLASSES:
-            fields = `(user_id, class_name, duration, from_time, to_time, frequency)`;
+            fields = `(user_id, class_name, duration, from_time, to_time, frequency, days)`;
             break;
 
         default:
             fields = `(class_id, ${sectionType.slice(0, -1)}_name, description, due_date, completed)`;
             break;
     }
+
+    subSectionProperities.days = JSON.stringify(subSectionProperities.days);
 
     const fieldsToInsert = fields
         .replace('(', '')
@@ -121,13 +124,15 @@ async function patchSubSection(sectionType, id, user_id, class_id, properity) {
 
 }
 
+
+
 function deleteSubSection(sectionType, id, user_id, class_id) {
     const where = subSectionSQLWHERE(sectionType, id, user_id, class_id);
 
     return databaseServices.query(`
         DELETE FROM ${sectionType} WHERE ${where.SQLNotation}
     `, where.Values);
-
+ 
 }
 
 function subSectionSQLWHERE(sectionType, id, user_id, class_id) {
@@ -161,7 +166,7 @@ async function getSectionFields(sectionType) {
     return rows.map(row => row.COLUMN_NAME);
 }
 
-exports.module = {
+module.exports = {
     createSubSection,
     getSection,
     getSubSectionById,
