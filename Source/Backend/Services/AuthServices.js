@@ -193,17 +193,11 @@ async function createUser(userData) {
 
 async function editUser(filter, filterValue, updatedData) {
   checkFilter(filter, filterValue);
-
+  updatedData = await userDataValidator(updatedData);
   const previousUserData = await getUser(filter, filterValue);
 
   const affectedRows = await userRepositry.editUser(filter, filterValue, updatedData, previousUserData);
-
-  for (const key in updatedData) {
-    if (updatedData[key] == null || updatedData[key] === '') {
-      console.log(`The ${key} is missing in the updated data`); // TODO: use the middleware for this if needed.
-    }
-  }
-
+  
   if (affectedRows === 0) {
     services.throwError(
       `No user found with ${filter} ${filterValue} to update`,
@@ -230,6 +224,7 @@ async function patchUserData(filter, filterValue, column, value) {
   checkFilter(filter, filterValue);
   if (!editableColumns.includes(column)) services.throwError(`You can't edit ${column}.`, data.ErrorCodes.CLIENT_DATA_ARE_INVALID);
 
+  //TODO: add value validator since the DB sometimes expects an int not a string.
   const affectedRows = await userRepositry.patchUserData(filter, filterValue, column, value);
   if (affectedRows === 0) {
     services.throwError(
