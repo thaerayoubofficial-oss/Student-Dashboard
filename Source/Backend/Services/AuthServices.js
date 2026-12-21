@@ -204,6 +204,7 @@ async function editUser(filter, filterValue, updatedData) {
       data.ErrorCodes.USER_NOT_FOUND,
     );
   }
+
 }
 
 

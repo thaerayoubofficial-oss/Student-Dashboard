@@ -22,7 +22,7 @@ async function login(request, response) {
         {expiresIn: '1h'}
     );
 
-    response.json({ token });
+    // return response.json({ token });
     return response.status(200).json({
         message: 'User Loged in successfully'
     });
